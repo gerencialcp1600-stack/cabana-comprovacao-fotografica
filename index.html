@@ -59,6 +59,8 @@ Enviar comprovação
 
 <script>
 
+let dataHoraCaptura = null;
+
 async function abrirCamera() {
   try {
     const video = document.getElementById("camera");
@@ -69,6 +71,7 @@ async function abrirCamera() {
     }
 
     canvas.hidden = true;
+    dataHoraCaptura = null;
     document.getElementById("enviar").disabled = true;
 
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -101,12 +104,13 @@ function capturarFoto() {
   canvas.height = video.videoHeight;
 
   canvas.getContext("2d").drawImage(video, 0, 0);
+  dataHoraCaptura = new Date();
 
   canvas.hidden = false;
 
   document.getElementById("mensagem").textContent =
     "Fotografia capturada em " +
-    new Date().toLocaleString("pt-BR");
+    dataHoraCaptura.toLocaleString("pt-BR");
 
   video.srcObject.getTracks().forEach(t => t.stop());
   video.srcObject = null;
@@ -120,7 +124,7 @@ async function enviarFoto() {
   const botao = document.getElementById("enviar");
   const mensagem = document.getElementById("mensagem");
 
-  if (canvas.hidden) {
+  if (canvas.hidden || !dataHoraCaptura) {
     alert("Tire uma foto primeiro.");
     return;
   }
@@ -131,6 +135,7 @@ async function enviarFoto() {
   const dados = new URLSearchParams();
 
   dados.set("foto", canvas.toDataURL("image/jpeg", 0.7));
+  dados.set("data_hora_captura", dataHoraCaptura.toISOString());
 const parametros = new URLSearchParams(window.location.search);
 const idTarefa = parametros.get("id_tarefa");
 
